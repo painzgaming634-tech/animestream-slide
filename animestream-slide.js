@@ -7,7 +7,7 @@
     autoplay: true,
     interval: 5000,
     pauseOnHover: true,
-    maxResults: 20,
+    maxResults: 5,
     maxDots: 5
   };
 
@@ -273,11 +273,53 @@
      BUILD
      ===================================================== */
 
-  function buildSlider(
+  if (!animeList.length) {
+
+  showMessage(
     widget,
-    label,
-    data
-  ) {
+    'Tiada data anime yang sah.'
+  );
+
+  return;
+
+}
+
+
+/* =======================================================
+   RANDOMIZE POSTS
+   ======================================================= */
+
+for (
+  var i = animeList.length - 1;
+  i > 0;
+  i--
+) {
+
+  var randomIndex =
+    Math.floor(
+      Math.random() * (i + 1)
+    );
+
+  var temp =
+    animeList[i];
+
+  animeList[i] =
+    animeList[randomIndex];
+
+  animeList[randomIndex] =
+    temp;
+
+}
+
+
+/*
+ * Render slider
+ */
+
+renderSlider(
+  widget,
+  animeList
+); {
 
     var entries =
       data &&
