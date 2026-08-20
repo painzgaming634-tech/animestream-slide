@@ -7,7 +7,8 @@
     autoplay: true,
     interval: 5000,
     pauseOnHover: true,
-    maxResults: 5,
+    maxResults: 20,
+    maxSlides: 5,
     maxDots: 5
   };
 
@@ -88,7 +89,6 @@
     'Otaku Culture',
     'Performing Arts',
     'Pets',
-    'Reincarnation',
     'Rural',
     'Survival',
     'Team Sports',
@@ -167,6 +167,7 @@
         'data-label'
       );
 
+
     if (!label) {
 
       showMessage(
@@ -206,7 +207,7 @@
         } catch (error) {
 
           console.error(
-            'Anime Info Slider:',
+            'Anime Info Slider Error:',
             error
           );
 
@@ -270,56 +271,14 @@
 
 
   /* =====================================================
-     BUILD
+     BUILD SLIDER
      ===================================================== */
 
-  if (!animeList.length) {
-
-  showMessage(
+  function buildSlider(
     widget,
-    'Tiada data anime yang sah.'
-  );
-
-  return;
-
-}
-
-
-/* =======================================================
-   RANDOMIZE POSTS
-   ======================================================= */
-
-for (
-  var i = animeList.length - 1;
-  i > 0;
-  i--
-) {
-
-  var randomIndex =
-    Math.floor(
-      Math.random() * (i + 1)
-    );
-
-  var temp =
-    animeList[i];
-
-  animeList[i] =
-    animeList[randomIndex];
-
-  animeList[randomIndex] =
-    temp;
-
-}
-
-
-/*
- * Render slider
- */
-
-renderSlider(
-  widget,
-  animeList
-); {
+    label,
+    data
+  ) {
 
     var entries =
       data &&
@@ -345,6 +304,10 @@ renderSlider(
 
     var animeList = [];
 
+
+    /* =================================================
+       PARSE SEMUA POST
+       ================================================= */
 
     for (
       var i = 0;
@@ -374,7 +337,7 @@ renderSlider(
 
       showMessage(
         widget,
-        'Tiada data anime.'
+        'Tiada data anime yang sah.'
       );
 
       return;
@@ -382,10 +345,79 @@ renderSlider(
     }
 
 
+    /* =================================================
+       RANDOMIZE POST
+       ================================================= */
+
+    shuffleArray(
+      animeList
+    );
+
+
+    /* =================================================
+       AMBIL 5 POST SAHAJA
+       ================================================= */
+
+    if (
+      animeList.length >
+      CONFIG.maxSlides
+    ) {
+
+      animeList =
+        animeList.slice(
+          0,
+          CONFIG.maxSlides
+        );
+
+    }
+
+
+    /* =================================================
+       RENDER
+       ================================================= */
+
     renderSlider(
       widget,
       animeList
     );
+
+  }
+
+
+  /* =====================================================
+     SHUFFLE ARRAY
+     ===================================================== */
+
+  function shuffleArray(array) {
+
+    for (
+      var i = array.length - 1;
+      i > 0;
+      i--
+    ) {
+
+      var randomIndex =
+        Math.floor(
+          Math.random() *
+          (i + 1)
+        );
+
+
+      var temp =
+        array[i];
+
+
+      array[i] =
+        array[randomIndex];
+
+
+      array[randomIndex] =
+        temp;
+
+    }
+
+
+    return array;
 
   }
 
@@ -464,11 +496,9 @@ renderSlider(
     }
 
 
-    /*
-     * -----------------------------------------------
-     * AMBIL LABEL
-     * -----------------------------------------------
-     */
+    /* =================================================
+       LABELS
+       ================================================= */
 
     var labels = [];
 
@@ -498,11 +528,9 @@ renderSlider(
     }
 
 
-    /*
-     * -----------------------------------------------
-     * STATUS DARIPADA LABEL
-     * -----------------------------------------------
-     */
+    /* =================================================
+       STATUS
+       ================================================= */
 
     var status =
       findLabel(
@@ -513,16 +541,15 @@ renderSlider(
 
     if (!status) {
 
-      status = 'No status yet';
+      status =
+        'No status yet';
 
     }
 
 
-    /*
-     * -----------------------------------------------
-     * TYPE DARIPADA LABEL
-     * -----------------------------------------------
-     */
+    /* =================================================
+       TYPE
+       ================================================= */
 
     var type =
       findLabel(
@@ -533,16 +560,15 @@ renderSlider(
 
     if (!type) {
 
-      type = 'No type yet';
+      type =
+        'No type yet';
 
     }
 
 
-    /*
-     * -----------------------------------------------
-     * GENRE DARIPADA LABEL
-     * -----------------------------------------------
-     */
+    /* =================================================
+       GENRES
+       ================================================= */
 
     var genres = [];
 
@@ -563,10 +589,6 @@ renderSlider(
         )
       ) {
 
-        /*
-         * Elakkan duplicate
-         */
-
         if (
           !containsIgnoreCase(
             genres,
@@ -585,15 +607,9 @@ renderSlider(
     }
 
 
-    /*
-     * -----------------------------------------------
-     * SUMMARY
-     *
-     * HANYA:
-     *
-     * [summary]TEXT[/summary]
-     * -----------------------------------------------
-     */
+    /* =================================================
+       SUMMARY
+       ================================================= */
 
     var summary =
       extractSummary(
@@ -635,7 +651,7 @@ renderSlider(
 
 
   /* =====================================================
-     RENDER
+     RENDER SLIDER
      ===================================================== */
 
   function renderSlider(
@@ -645,9 +661,13 @@ renderSlider(
 
     var html =
       '<div class="ais-background"></div>' +
+
       '<div class="ais-overlay"></div>' +
+
       '<div class="ais-pattern"></div>' +
+
       '<div class="ais-track"></div>' +
+
       '<div class="ais-dots"></div>';
 
 
@@ -672,6 +692,10 @@ renderSlider(
         '.ais-background'
       );
 
+
+    /* =================================================
+       CREATE SLIDES
+       ================================================= */
 
     for (
       var i = 0;
@@ -700,9 +724,9 @@ renderSlider(
       );
 
 
-      /*
-       * Hanya tunjuk 5 dots.
-       */
+      /* =================================================
+         DOT
+         ================================================= */
 
       if (
         i < CONFIG.maxDots
@@ -722,7 +746,9 @@ renderSlider(
           'ais-dot';
 
 
-        if (i === 0) {
+        if (
+          i === 0
+        ) {
 
           dot.className +=
             ' is-active';
@@ -752,11 +778,23 @@ renderSlider(
     }
 
 
-    setBackground(
-      background,
-      list[0].image
-    );
+    /* =================================================
+       FIRST BACKGROUND
+       ================================================= */
 
+    if (list[0]) {
+
+      setBackground(
+        background,
+        list[0].image
+      );
+
+    }
+
+
+    /* =================================================
+       CONTROLS
+       ================================================= */
 
     setupControls(
       widget,
@@ -796,10 +834,6 @@ renderSlider(
         item.date
       );
 
-
-    /*
-     * Ongoing sahaja guna TO ?
-     */
 
     if (
       item.status.toLowerCase() ===
@@ -948,9 +982,11 @@ renderSlider(
     var timer = null;
 
 
-    function goTo(
-      index
-    ) {
+    /* =================================================
+       GO TO SLIDE
+       ================================================= */
+
+    function goTo(index) {
 
       if (
         index < 0
@@ -975,29 +1011,15 @@ renderSlider(
         index;
 
 
-      /*
-       * INI YANG BUAT SLIDE
-       *
-       * Contoh:
-       *
-       * slide 1 = 0%
-       * slide 2 = -100%
-       * slide 3 = -200%
-       *
-       * Sama konsep Owl:
-       *
-       * translate3d(...)
-       */
-
       track.style.transform =
         'translate3d(-' +
         (current * 100) +
         '%, 0, 0)';
 
 
-      /*
-       * Dots
-       */
+      /* =================================================
+         UPDATE DOT
+         ================================================= */
 
       for (
         var i = 0;
@@ -1023,17 +1045,27 @@ renderSlider(
       }
 
 
-      /*
-       * Background
-       */
+      /* =================================================
+         UPDATE BACKGROUND
+         ================================================= */
 
-      setBackground(
-        background,
-        list[current].image
-      );
+      if (
+        list[current]
+      ) {
+
+        setBackground(
+          background,
+          list[current].image
+        );
+
+      }
 
     }
 
+
+    /* =================================================
+       STOP AUTOPLAY
+       ================================================= */
 
     function stopAutoplay() {
 
@@ -1049,6 +1081,10 @@ renderSlider(
 
     }
 
+
+    /* =================================================
+       START AUTOPLAY
+       ================================================= */
 
     function startAutoplay() {
 
@@ -1080,9 +1116,9 @@ renderSlider(
     }
 
 
-    /*
-     * Dot click
-     */
+    /* =================================================
+       DOT CLICK
+       ================================================= */
 
     for (
       var i = 0;
@@ -1090,9 +1126,7 @@ renderSlider(
       i++
     ) {
 
-      (function (
-        index
-      ) {
+      (function (index) {
 
         dots[index].addEventListener(
           'click',
@@ -1101,6 +1135,7 @@ renderSlider(
             goTo(
               index
             );
+
 
             startAutoplay();
 
@@ -1112,9 +1147,9 @@ renderSlider(
     }
 
 
-    /*
-     * Pause hover
-     */
+    /* =================================================
+       PAUSE ON HOVER
+       ================================================= */
 
     if (
       CONFIG.pauseOnHover
@@ -1134,9 +1169,9 @@ renderSlider(
     }
 
 
-    /*
-     * TOUCH / SWIPE
-     */
+    /* =================================================
+       TOUCH / SWIPE
+       ================================================= */
 
     var touchStartX = 0;
     var touchEndX = 0;
@@ -1153,6 +1188,7 @@ renderSlider(
 
           touchStartX =
             event.touches[0].clientX;
+
 
           stopAutoplay();
 
@@ -1218,6 +1254,10 @@ renderSlider(
       }
     );
 
+
+    /* =================================================
+       START
+       ================================================= */
 
     startAutoplay();
 
@@ -1296,7 +1336,7 @@ renderSlider(
 
 
   /* =====================================================
-     CONTAINS
+     CONTAINS IGNORE CASE
      ===================================================== */
 
   function containsIgnoreCase(
@@ -1328,7 +1368,7 @@ renderSlider(
 
 
   /* =====================================================
-     SUMMARY
+     EXTRACT SUMMARY
      ===================================================== */
 
   function extractSummary(
@@ -1357,14 +1397,6 @@ renderSlider(
       temp.innerText ||
       '';
 
-
-    /*
-     * Cari:
-     *
-     * [summary]
-     * isi summary
-     * [/summary]
-     */
 
     var match =
       text.match(
@@ -1420,7 +1452,7 @@ renderSlider(
 
 
   /* =====================================================
-     IMAGE FROM CONTENT
+     IMAGE FROM HTML
      ===================================================== */
 
   function getImageFromHTML(
@@ -1451,7 +1483,7 @@ renderSlider(
 
 
   /* =====================================================
-     URL
+     ENTRY URL
      ===================================================== */
 
   function getEntryUrl(
@@ -1587,7 +1619,7 @@ renderSlider(
 
 
   /* =====================================================
-     ESCAPE
+     ESCAPE HTML
      ===================================================== */
 
   function escapeHTML(
@@ -1605,22 +1637,27 @@ renderSlider(
 
 
     return String(value)
+
       .replace(
         /&/g,
         '&amp;'
       )
+
       .replace(
         /</g,
         '&lt;'
       )
+
       .replace(
         />/g,
         '&gt;'
       )
+
       .replace(
         /"/g,
         '&quot;'
       )
+
       .replace(
         /'/g,
         '&#039;'
@@ -1628,6 +1665,10 @@ renderSlider(
 
   }
 
+
+  /* =====================================================
+     ESCAPE ATTRIBUTE
+     ===================================================== */
 
   function escapeAttribute(
     value
